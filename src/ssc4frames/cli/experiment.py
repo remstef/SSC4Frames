@@ -117,8 +117,8 @@ def experiment(ctx, experiment_config, experiment_hash, experiment_name, experim
                         'Masked embeddings are different than expected')
 
 
-@experiment.command()
-def list():
+@experiment.command(name="list")
+def list_experiments():
     manager = ExperimentManager()
     experiments = manager.list_experiments()
     for k, v in experiments.items():

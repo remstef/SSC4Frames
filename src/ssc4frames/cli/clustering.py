@@ -133,10 +133,10 @@ def instances(ctx, cid, embeddings, all, batchsize):
     return
 
 
-@clustering.command()
+@clustering.command(name="list")
 @click.argument('datasetsplitname', type=str, required=False, nargs=-1)
 @click.pass_context
-def list(ctx, datasetsplitname):
+def list_clusterings(ctx, datasetsplitname):
     from ssc4frames.database import DBHandler
     import sqlalchemy as sa
 
