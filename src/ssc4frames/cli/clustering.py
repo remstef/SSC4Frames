@@ -173,6 +173,24 @@ def list_clusterings(ctx, datasetsplitname):
 
 
 @clustering.command()
+@click.pass_context
+def remove_unfinished(ctx):
+    from ssc4frames.database import DBHandler
+    import sqlalchemy as sa
+
+    dbhandler = DBHandler(get_dburl())
+    with dbhandler.sessionmaker() as session:
+
+
+        res = session.execute(
+            sa.text('''
+                select delclustering(c.id) from clusterings c where status != 'finished'
+            ''')
+        )
+        print(f"Removed {res.rowcount} clusterings")
+
+
+@clustering.command()
 @click.argument('cids', type=int, required=True, nargs=-1)
 @click.pass_context
 def info(ctx, cids):
