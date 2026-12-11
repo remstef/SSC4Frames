@@ -4,7 +4,7 @@ import click
 from click_option_group import optgroup
 import json
 from ssc4frames.cli.main import main
-from ssc4frames.cli.helpers import JsonOption, get_dburl_from_env, get_experiment_hash, get_experiment_runs_from_experiment_config, compare_run_configurations, Metrics, exp_config_equals_db_config, output_results
+from ssc4frames.cli.helpers import JsonOption, get_dburl_from_env, get_experiment_hash, get_experiment_runs_from_experiment_config, compare_run_configurations, Metrics, exp_config_equals_db_config, output_results, shorten_string
 
 # conditional import
 
@@ -285,6 +285,7 @@ def get_hash(ctx):
 @optgroup.group('Output experiment config',
                 help='Output the configuaration of an experiment using the best hyperparameters')
 @optgroup.option('--output_experiment_name')
+@optgroup.option('--output_experiment_name_max_length', '-l', type=int, default=64)
 @optgroup.option('--output_experiment_file', type=click.File('w'))
 @optgroup.option('--extrainfo_note', default='supervised test')
 @optgroup.option('--train_split', '-tr', 'train_splits', multiple=True, default=('train',))
@@ -294,7 +295,8 @@ def get_hash(ctx):
                  default=(946684799, 539183563, 171258316, 744166688, 659689477))
 @click.pass_context
 def best_hyperparameters(ctx, metrics: Metrics, n, verbose,
-                         output_experiment_name, output_experiment_file, extrainfo_note, train_splits, test_splits, skip_random_seeds, random_seeds):
+                         output_experiment_name, output_experiment_name_max_length, output_experiment_file,
+                         extrainfo_note, train_splits, test_splits, skip_random_seeds, random_seeds):
 
     # get best hyperparameters for an experiment that has been run regarding specific metric
 
@@ -406,6 +408,8 @@ def best_hyperparameters(ctx, metrics: Metrics, n, verbose,
         )
 
         if output_experiment_name:
+            if output_experiment_name_max_length > 0:
+                output_experiment_name = shorten_string(output_experiment_name, output_experiment_name_max_length)
             experiment_config['name'] = output_experiment_name
         experiment_config['extrainfo']['note'] = extrainfo_note
         experiment_config['hyperparameters'] = [{'key': json.loads(

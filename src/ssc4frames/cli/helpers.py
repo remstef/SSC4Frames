@@ -385,3 +385,15 @@ class Metrics(enum.Enum):
 
     # _ta exists as well
     SILHOUETTE = "clusteringinfo->'mean_silhouette_score_by_local_cluster'"
+
+
+def shorten_string(text, max_length, substition='.'):
+
+    if len(text) <= max_length:
+        return text
+
+    chars_to_keep = max_length - len(substitution)
+    start = chars_to_keep // 2
+    end = chars_to_keep - start
+
+    return text[:start] + substitution + text[-end:]
